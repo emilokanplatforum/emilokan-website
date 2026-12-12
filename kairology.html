@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Kairology: Stage Map — Emi Lokan</title>
+<meta name="description" content="The ages at which those who through faith and patience inherit the promises reached a turning point, set beside what the same stage can look like today.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Schibsted+Grotesk:wght@500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout concept: a vertical age ruler. Each stage hangs off a tick on the left rail, ascending from day 8 to 120. */
+:root{
+  --bg:#EEF2F0; --surface:#E3EAE7; --fg:#14201D; --muted:#4D625D; --rule:#B7C6C1;
+  --faith:#1B5E57; --hand:#9A3F22;
+  --f-head:'Schibsted Grotesk',system-ui,sans-serif;
+  --f-body:'Source Serif 4',Georgia,serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1715; --surface:#15211E; --fg:#E3ECE8; --muted:#9DB2AC; --rule:#2C3C38;
+    --faith:#62BDB0; --hand:#E8906F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1715; --surface:#15211E; --fg:#E3ECE8; --muted:#9DB2AC; --rule:#2C3C38;
+  --faith:#62BDB0; --hand:#E8906F; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--f-body); font-size:17px; line-height:1.6;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  padding-block:2rem 4rem;
+}
+.wrap{max-width:60rem;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--f-head);text-wrap:balance;margin:0}
+header{padding-bottom:1.5rem;border-bottom:1px solid var(--rule)}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.lede{max-width:40rem;margin:1rem 0 0;font-size:1.1rem}
+.epi{margin:1.4rem 0 0;max-width:40rem;font-style:italic;color:var(--muted)}
+.epi cite{font-style:normal;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.04em}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1.4rem 0 0;padding:0;list-style:none;font-size:.9rem;color:var(--muted)}
+.legend b{color:var(--fg);font-family:var(--f-mono);font-weight:500}
+.tools{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between;margin:1.2rem 0 2rem}
+.chips{display:flex;gap:.4rem;overflow-x:auto;max-width:100%;padding-bottom:.2rem}
+.chips a{white-space:nowrap;font-family:var(--f-head);font-weight:500;font-size:.85rem;color:var(--fg);text-decoration:none;padding:.3rem .7rem;border:1px solid var(--rule);border-radius:2px}
+.chips a:hover,.chips a:focus-visible{border-color:var(--faith);color:var(--faith)}
+.filters{display:flex;gap:.4rem;flex-wrap:wrap}
+.filters button{font:500 .85rem var(--f-head);color:var(--fg);background:transparent;border:1px solid var(--rule);padding:.35rem .8rem;cursor:pointer;border-radius:2px}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--faith);outline-offset:2px}
+.band{margin-top:2.6rem;scroll-margin-top:1rem}
+.band>h2{font-size:1.5rem;font-weight:700;padding-bottom:.5rem;border-bottom:2px solid var(--fg)}
+.band-intro{max-width:40rem;color:var(--muted);margin:.6rem 0 0}
+.stage{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 1.6rem;padding:1.6rem 0;border-bottom:1px solid var(--rule)}
+.age{position:relative;border-right:1px solid var(--rule);padding-right:1.2rem;text-align:right}
+.age::after{content:"";position:absolute;right:-5px;top:.7rem;width:9px;height:9px;background:var(--bg);border:2px solid var(--faith);border-radius:50%}
+.age .n{display:block;font-family:var(--f-mono);font-weight:500;font-size:1.8rem;line-height:1.1;letter-spacing:-.03em}
+.age .u{display:block;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.2rem}
+.body{min-width:0}
+.body h3{font-size:1.3rem;line-height:1.25;font-weight:700}
+.mk{font-family:var(--f-mono);font-weight:500;color:var(--faith);margin-left:.3rem;font-size:.95rem}
+.refs{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);margin:.3rem 0 0;letter-spacing:.02em}
+.pivot{margin:.8rem 0 0;max-width:40rem}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.8rem 1.4rem;margin-top:1rem}
+.pair>div{min-width:0;padding-left:.9rem;border-left:3px solid var(--rule)}
+.pair h4{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.pair p{margin:.2rem 0 0;font-size:.97rem}
+.faith{border-left-color:var(--faith)!important}.faith h4{color:var(--faith)}
+.hand{border-left-color:var(--hand)!important}.hand h4{color:var(--hand)}
+.today,.caution{margin:1rem 0 0;max-width:40rem;padding:.7rem .9rem;background:var(--surface);font-size:.97rem}
+.caution{background:transparent;border:1px dashed var(--hand);margin-top:.6rem}
+.lab{font-family:var(--f-head);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-right:.4rem}
+.today .lab{color:var(--faith)}.caution .lab{color:var(--hand)}
+footer{margin-top:3rem;padding-top:1.5rem;border-top:2px solid var(--fg);display:grid;gap:1.6rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+footer h2{font-size:1rem;margin-bottom:.4rem}
+footer p{margin:0;font-size:.96rem}
+@media (max-width:560px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .age{border-right:0;text-align:left;padding:0 0 .6rem 1.1rem;display:flex;gap:.6rem;align-items:baseline}
+  .age::after{right:auto;left:0;top:.55rem}
+  .age .n{font-size:1.6rem}.age .u{margin:0}
+}
+@media (prefers-reduced-motion:no-preference){.chips a,.filters button{transition:border-color .15s,color .15s,background .15s}}
+.purpose{margin:2rem 0 0;max-width:42rem;padding:1.1rem 1.2rem;background:var(--surface);border-left:3px solid var(--faith)}
+.purpose h2{font-size:1.15rem;margin:0 0 .5rem}
+.purpose p{margin:.6rem 0 0;font-size:1rem}
+.purpose p:first-of-type{margin-top:0}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="eyebrow"><a href="index.html" style="color:inherit">← Emi Lokan</a> · Kairology</p>
+<h1>Stage Map</h1>
+<p class="lede">The ages at which people who “through faith and patience inherit the promises” reached a turning point, set beside what meeting the same stage can look like today. The map is built to read the years of Jesus’s life that the Gospels leave unrecorded.</p>
+<p class="epi">That ye be not slothful, but followers of them who through faith and patience inherit the promises. <cite>Hebrews 6:12</cite></p>
+<ul class="legend">
+<li><b>✦</b> Jesus</li>
+<li><b>▸</b> Torah or institutional threshold</li>
+<li><b>†</b> my arithmetic from regnal years or intervals, not stated in the text</li>
+</ul>
+</header>
+
+<section class="purpose" aria-labelledby="purpose-h">
+<h2 id="purpose-h">What this map is for</h2>
+<p>The Gospels record Jesus at eight days, at forty days and at twelve years, then pick him up at about thirty (Luke 3:23). Of the eighteen years between, they say that he went down to Nazareth, was subject to his parents, and “increased in wisdom and stature, and in favour with God and man” (Luke 2:51-52). Mark 6:3 calls him the carpenter. Nothing more is described.</p>
+<p>Kairology asks what those unrecorded years would have looked like, so that a reader can know what marks a person as good and just in the sight of God. Where the Gospels go quiet, the stages below supply the indicators: what faith and patience held at each age, and where the hand took over instead.</p>
+<p>Read this way, each stage is a rite of passage: the kind of threshold it is expedient to reach in the kingdom at that point in life. Reaching one in its season is not a gate, since standing and word are not bound to age, but it is how a reader can tell whether they are keeping pace with the time they are in.</p>
+<p>This is reasoning from what Scripture says about those who walked by faith. It is not offered as recorded fact about Jesus, and the ✦ rows mark where his own record speaks.</p>
+</section>
+
+<div class="tools">
+<nav class="chips" aria-label="Life stages"><a href="#band-childhood">Infancy and childhood</a><a href="#band-teens">Teens</a><a href="#band-twenties">Twenties</a><a href="#band-thirties">Thirties</a><a href="#band-middle">Forties and fifties</a><a href="#band-later">Sixty and beyond</a></nav>
+<div class="filters" role="group" aria-label="Filter stages">
+<button type="button" data-filter="all" aria-pressed="true">All</button>
+<button type="button" data-filter="jesus" aria-pressed="false">✦ Jesus</button>
+<button type="button" data-filter="torah" aria-pressed="false">▸ Thresholds</button>
+</div>
+</div>
+
+<main>
+<section class="band" id="band-childhood">
+<h2>Infancy and childhood</h2>
+<p class="band-intro">Standing and word are not gated by age. What young people need is a mentor whose job is to hand the faith over.</p>
+<article class="stage" data-tags="jesus torah">
+<div class="age"><span class="n">8</span><span class="u">days</span></div>
+<div class="body">
+<h3>Circumcision and naming <span class="mk" aria-label="marker">✦ ▸</span></h3>
+<p class="refs">Luke 2:21 · Gen 17:12</p>
+<p class="pivot">The child is placed inside the covenant by his parents’ keeping of the instruction.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Parents keep the word on the child’s behalf before he can answer for himself.</p></div></div>
+<p class="today"><span class="lab">Today</span> Parents place a child inside the believing community and keep the word for them. This maps directly.</p>
+</div>
+</article>
+<article class="stage" data-tags="jesus torah">
+<div class="age"><span class="n">40</span><span class="u">days</span></div>
+<div class="body">
+<h3>Presentation in the temple <span class="mk" aria-label="marker">✦ ▸</span></h3>
+<p class="refs">Luke 2:22-38 · Lev 12:2-4</p>
+<p class="pivot">Simeon and Anna, both old, recognise the child.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Two people who had waited most of their lives knew the moment when it came.</p></div></div>
+<p class="today"><span class="lab">Today</span> Older believers are positioned to recognise what is beginning in the young. Give them room to speak over children.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">7–8</span><span class="u">years</span></div>
+<div class="body">
+<h3>Joash and Josiah crowned</h3>
+<p class="refs">2 Kgs 12:2; 22:1 · 2 Chr 24:17-18 · Eccl 4:13 · Matt 21:16</p>
+<p class="pivot">Young faith can be real and can carry a real word. Ecclesiastes 4:13 prefers a poor and wise child to an old and foolish king who will no longer be admonished.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Josiah’s faith became his own. He sought God for himself at sixteen, before the book was ever found.</p></div><div class="hand"><h4>Where the hand took over</h4><p>Joash was right only “all the days of Jehoiada.” Borrowed faith gave way once its source was gone, and the princes of Judah found a pliable king.</p></div></div>
+<p class="today"><span class="lab">Today</span> Mentors aim to hand the faith over to the young person, not to hold it for them. A young person with a real word still needs a Jehoiada, someone whose counsel is good and whose job is to hand over ownership.</p>
+</div>
+</article>
+<article class="stage" data-tags="jesus">
+<div class="age"><span class="n">12</span><span class="u">years</span></div>
+<div class="body">
+<h3>“In my Father’s house” <span class="mk" aria-label="marker">✦</span></h3>
+<p class="refs">Luke 2:41-52</p>
+<p class="pivot">He knows whose house it is, then goes down to Nazareth and is subject to his parents. Luke 3:23 picks him up at about thirty.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Knew the calling and waited roughly eighteen years, growing in wisdom and in favour with God and man.</p></div></div>
+<p class="today"><span class="lab">Today</span> Pursue the Scriptures and the believing community with real hunger while staying under authority. Do not self-launch.</p>
+</div>
+</article>
+</section>
+<section class="band" id="band-teens">
+<h2>Teens</h2>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">16</span><span class="u">years</span></div>
+<div class="body">
+<h3>Josiah begins to seek. Uzziah is crowned.</h3>
+<p class="refs">2 Chr 34:3 · 2 Chr 26:1, 5, 16</p>
+<p class="pivot">Josiah starts seeking the God of David his father in the eighth year of his reign. Uzziah prospers as long as he seeks the LORD.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Seeking for himself, apart from the household’s habit.</p></div><div class="hand"><h4>Where the hand took over</h4><p>Uzziah’s strength lifted his heart, and he reached for what was not his to do.</p></div></div>
+<p class="today"><span class="lab">Today</span> Begin seeking as your own, apart from family custom. Treat early competence as a risk to humility.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">17</span><span class="u">years</span></div>
+<div class="body">
+<h3>Joseph’s dreams</h3>
+<p class="refs">Gen 37:2, 5-11</p>
+<p class="pivot">A sense of calling, announced to brothers it would cost. Thirteen years of pit, prison and waiting follow.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>He held the dream through slavery and prison and did not manufacture its fulfilment.</p></div><div class="hand"><h4>Where the hand took over</h4><p>He told the dreams to the people they would offend.</p></div></div>
+<p class="today"><span class="lab">Today</span> Hold a sense of calling with humility. Do not announce it to those it will cost, and let it be tested slowly.</p>
+</div>
+</article>
+</section>
+<section class="band" id="band-twenties">
+<h2>Twenties</h2>
+<article class="stage" data-tags="torah">
+<div class="age"><span class="n">20</span><span class="u">years</span></div>
+<div class="body">
+<h3>Census, army, service, and Josiah’s purge <span class="mk" aria-label="marker">▸</span></h3>
+<p class="refs">Num 1:3; 14:29-31 · 1 Chr 23:24-27 · 2 Chr 34:3</p>
+<p class="pivot">Twenty is the line for the census and the army. In Numbers 14 it also separates those who died in the wilderness from those who entered. Josiah starts purging Judah.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Josiah acts on what he had already been seeking for four years.</p></div></div>
+<p class="today"><span class="lab">Today</span> Take on formal commitments such as membership, vows and accountability.</p>
+<p class="caution"><span class="lab">Caution</span> Josiah purged with royal authority. The honest analogue is the idols in your own life and household, never a purge imposed on others.</p>
+</div>
+</article>
+<article class="stage" data-tags="torah">
+<div class="age"><span class="n">25</span><span class="u">years</span></div>
+<div class="body">
+<h3>Levites begin. Amaziah, Jotham and Hezekiah are crowned. <span class="mk" aria-label="marker">▸</span></h3>
+<p class="refs">Num 8:24 · 2 Chr 25:1-2, 9, 14; 27:2, 6; 29:3</p>
+<p class="pivot">Three kings begin at the same age with the same throne. Numbers 4:3 gives thirty for service and 8:24 gives twenty-five, commonly read as entry and then full service.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Hezekiah opens the temple doors in the first month of his first year. Jotham “prepared his ways before the LORD.” Amaziah sends home the hired army and loses the money.</p></div><div class="hand"><h4>Where the hand took over</h4><p>Amaziah imports Edom’s gods after the victory. Jotham leaves the high places.</p></div></div>
+<p class="today"><span class="lab">Today</span> Your first real stewardship, whether a job, a ministry or a venture. Obey the costly word on money and contracts, and do not adopt the methods of the market you just beat if you would not stand behind them in the open.</p>
+<p class="caution"><span class="lab">Caution</span> No one seizes a throne today. The analogue is receiving a role, not grabbing one.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">26</span><span class="u">years†</span></div>
+<div class="body">
+<h3>Josiah finds the book</h3>
+<p class="refs">2 Chr 34:8-35:19</p>
+<p class="pivot">In his eighteenth year the book of the Torah is found. He tears his clothes, inquires, reads it publicly, renews the covenant, and only then reforms.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>A tender heart that answers at once, and then confirms before acting.</p></div></div>
+<p class="today"><span class="lab">Today</span> When a neglected word reaches you, the sequence is response, confirmation, open reading, commitment, then reform. Do not begin with reform.</p>
+</div>
+</article>
+</section>
+<section class="band" id="band-thirties">
+<h2>Thirties</h2>
+<article class="stage" data-tags="jesus torah">
+<div class="age"><span class="n">30</span><span class="u">years</span></div>
+<div class="body">
+<h3>Public service begins <span class="mk" aria-label="marker">✦ ▸</span></h3>
+<p class="refs">Num 4:3 · Gen 41:46 · 2 Sam 5:4 · Luke 3:21-23 · Matt 3:17; 4:1-11</p>
+<p class="pivot">Priests, Joseph and David reach thirty, and Jesus begins about thirty. At the Jordan the Father commends him before any miracle and after the hidden years. The tempter’s first move is “If thou be the Son of God.”</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>The commendation was given before the work, so the work did not have to earn it.</p></div></div>
+<p class="today"><span class="lab">Today</span> Step into public work after a hidden preparation, and do the work for the work’s sake and not to prove sonship.</p>
+</div>
+</article>
+<article class="stage" data-tags="jesus">
+<div class="age"><span class="n">31–33</span><span class="u">years†</span></div>
+<div class="body">
+<h3>The public ministry <span class="mk" aria-label="marker">✦</span></h3>
+<p class="refs">John 2:13; 6:4, 15; 11:55 · Luke 5:16</p>
+<p class="pivot">John records at least three Passovers, so about three years. He withdraws to pray and refuses to be pushed by the crowd.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>“My time is not yet come” (John 7:6). He lets the Father set the hour.</p></div></div>
+<p class="today"><span class="lab">Today</span> A short public stretch resting on long hidden ones. Build withdrawal in on purpose.</p>
+</div>
+</article>
+<article class="stage" data-tags="jesus">
+<div class="age"><span class="n">33</span><span class="u">about</span></div>
+<div class="body">
+<h3>Crucifixion and resurrection <span class="mk" aria-label="marker">✦</span></h3>
+<p class="refs">Gal 4:4 · Acts 1:3</p>
+<p class="pivot">“The fullness of the time.” Forty days after the resurrection comes the ascension. The age is inferred and the dating is debated.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>The completed work toward which every other row points.</p></div></div>
+<p class="today"><span class="lab">Today</span> No analogue is offered here. This is not a stage to imitate but the finished work the other stages lean on.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">35–37</span><span class="u">years†</span></div>
+<div class="body">
+<h3>Jehoshaphat</h3>
+<p class="refs">1 Kgs 22:42 · 2 Chr 17:7-9; 18</p>
+<p class="pivot">Crowned at thirty-five. In his third year he sends officials and Levites through Judah with the book of the Torah.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Spends influence on teaching the Torah across the whole land.</p></div><div class="hand"><h4>Where the hand took over</h4><p>Joins himself to Ahab and nearly dies at Ramoth-gilead.</p></div></div>
+<p class="today"><span class="lab">Today</span> Once you hold influence, spend it on teaching the word widely. Do not yoke with powerful people whose aims oppose it.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">39</span><span class="u">years†</span></div>
+<div class="body">
+<h3>Hezekiah’s fifteen years</h3>
+<p class="refs">2 Kgs 20:1-19 · Isa 38:5 · 2 Kgs 23:29</p>
+<p class="pivot">Illness, an added fifteen years, then envoys from Babylon. Josiah dies at Megiddo at about the same age.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>He prayed, wept, and was heard.</p></div><div class="hand"><h4>Where the hand took over</h4><p>He showed the whole treasury to Babylon, then said “peace and truth in my days.”</p></div></div>
+<p class="today"><span class="lab">Today</span> If you receive unexpected extra time or recovery, do not display what you have been given to powers that will take it. Steward the years for the next generation.</p>
+</div>
+</article>
+</section>
+<section class="band" id="band-middle">
+<h2>Forties and fifties</h2>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">40</span><span class="u">years</span></div>
+<div class="body">
+<h3>Moses, Caleb and Isaac</h3>
+<p class="refs">Acts 7:23-25 · Ex 2:11-12 · Josh 14:7 · Gen 25:20</p>
+<p class="pivot">Moses visits his brothers and kills the Egyptian, supposing they would understand. Forty more years of hiddenness follow. Caleb brings back his report “as it was in mine heart.”</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Caleb gave honest testimony against the majority of the spies.</p></div><div class="hand"><h4>Where the hand took over</h4><p>Moses tried to deliver by his own strength before the call.</p></div></div>
+<p class="today"><span class="lab">Today</span> Do not self-appoint as a deliverer. Give your honest testimony when the room disagrees.</p>
+</div>
+</article>
+<article class="stage" data-tags="torah">
+<div class="age"><span class="n">50</span><span class="u">years</span></div>
+<div class="body">
+<h3>Levites step back from heavy work <span class="mk" aria-label="marker">▸</span></h3>
+<p class="refs">Num 8:25-26</p>
+<p class="pivot">They keep the charge but minister with their brethren and no longer do the heavy labour.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Staying in the charge while changing its form.</p></div></div>
+<p class="today"><span class="lab">Today</span> Move from heavy labour to mentoring and oversight. The charge continues, so do not cling to the heavy lifting.</p>
+</div>
+</article>
+</section>
+<section class="band" id="band-later">
+<h2>Sixty and beyond</h2>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">65</span><span class="u">years</span></div>
+<div class="body">
+<h3>Enoch</h3>
+<p class="refs">Gen 5:21-22</p>
+<p class="pivot">After Methuselah is born, he walks with God for three hundred years.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>A child woke a deeper walk.</p></div></div>
+<p class="today"><span class="lab">Today</span> A child or a legacy can wake a deeper walk. This maps directly.</p>
+</div>
+</article>
+<article class="stage" data-tags="torah">
+<div class="age"><span class="n">70</span><span class="u">years</span></div>
+<div class="body">
+<h3>David’s materials <span class="mk" aria-label="marker">▸</span></h3>
+<p class="refs">1 Chr 29 · Ps 90:10, 12</p>
+<p class="pivot">He gathers materials for a temple he will not build. Psalm 90 sets the span at seventy or eighty and asks to be taught to number our days.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Resources laid up for a work someone else would finish.</p></div></div>
+<p class="today"><span class="lab">Today</span> Gather resources for work you will not finish.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">75</span><span class="u">years</span></div>
+<div class="body">
+<h3>Abram is called</h3>
+<p class="refs">Gen 12:4</p>
+<p class="pivot">He leaves the familiar at an age most would call too late.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Went out not knowing where.</p></div></div>
+<p class="today"><span class="lab">Today</span> A late calling is legitimate. No age bar applies.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">80–85</span><span class="u">years</span></div>
+<div class="body">
+<h3>Moses, Caleb and Barzillai</h3>
+<p class="refs">Ex 7:7 · Josh 14:10-12 · 2 Sam 19:32-35</p>
+<p class="pivot">Moses speaks to Pharaoh at eighty. Caleb at eighty-five asks for the mountain. Barzillai at eighty declines the king’s honour, knowing his limits.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Taking on the hardest assignment late, and also knowing when to decline an honour.</p></div></div>
+<p class="today"><span class="lab">Today</span> Take on the hard thing late, and also know when to decline an honour. Both are wisdom.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">86</span><span class="u">years†</span></div>
+<div class="body">
+<h3>Abram and Hagar</h3>
+<p class="refs">Gen 16</p>
+<p class="pivot">A late promise produces an early solution.</p>
+<div class="pair"><div class="hand"><h4>Where the hand took over</h4><p>He produced the promised thing by his own means and on his own schedule.</p></div></div>
+<p class="today"><span class="lab">Today</span> Any way of producing the promised thing apart from God’s way or time. Left general on purpose.</p>
+</div>
+</article>
+<article class="stage" data-tags="">
+<div class="age"><span class="n">90–100</span><span class="u">years</span></div>
+<div class="body">
+<h3>Sarah and Abraham</h3>
+<p class="refs">Gen 17:17; 21:5 · Heb 11:11; 6:15</p>
+<p class="pivot">Sarah bears Isaac at ninety. Abraham receives the promise at a hundred, after he had patiently endured.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>She “judged him faithful who had promised.”</p></div></div>
+<p class="today"><span class="lab">Today</span> Hold the promise beyond what is naturally possible. This maps directly.</p>
+</div>
+</article>
+<article class="stage" data-tags="torah">
+<div class="age"><span class="n">120</span><span class="u">years†</span></div>
+<div class="body">
+<h3>Moses at the rock <span class="mk" aria-label="marker">▸</span></h3>
+<p class="refs">Num 20:8-12 · Deut 34:7 · Gen 6:3</p>
+<p class="pivot">In the fortieth year the instruction is to speak to the rock, and he strikes it. He dies at a hundred and twenty with his eye undimmed.</p>
+<div class="pair"><div class="faith"><h4>Faith held</h4><p>Forty years of obedience and intercession.</p></div><div class="hand"><h4>Where the hand took over</h4><p>He used the method that worked at Rephidim in Exodus 17 after the instruction had changed.</p></div></div>
+<p class="today"><span class="lab">Today</span> After long success, check whether the instruction has changed before you repeat what worked. A method can become a habit that hears less than disobedience does.</p>
+</div>
+</article>
+</section>
+</main>
+
+<footer>
+<div>
+<h2>How the models were chosen</h2>
+<p>The measure is faith and patience, not a clean record or a commended start. Having begun in the Spirit, we are not made perfect by the flesh (Gal 3:3). Hebrews 11 commends Barak, Samson and Jephthah alongside Abraham and Moses, so a visible failure does not cancel the verdict. The question for each row is where someone stopped waiting on God and moved by sight or by their own hand.</p>
+</div>
+<div>
+<h2>Ages the text does not give</h2>
+<p>Samuel hears God as a boy while Eli has to be told. David is anointed, Daniel is carried to Babylon, Jeremiah says he is a child, and Timothy is told not to let anyone despise his youth. None of their ages is stated, so none is placed above. Their presence argues that standing and word are not age-gated.</p>
+</div>
+</footer>
+</div>
+
+<script>
+(function(){
+  var btns=document.querySelectorAll('[data-filter]');
+  function apply(f){
+    document.querySelectorAll('.stage').forEach(function(a){
+      a.hidden = f!=='all' && a.dataset.tags.split(' ').indexOf(f)===-1;
+    });
+    document.querySelectorAll('.band').forEach(function(b){
+      b.hidden = !b.querySelector('.stage:not([hidden])');
+    });
+    btns.forEach(function(x){x.setAttribute('aria-pressed', x.dataset.filter===f ? 'true':'false')});
+  }
+  btns.forEach(function(x){x.addEventListener('click',function(){apply(x.dataset.filter)})});
+})();
+</script>
+
+
+</body>
+</html>
