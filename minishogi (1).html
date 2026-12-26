@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minishogi Dojo · Emi Lokan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3ede2; --panel:#fffaf0; --ink:#2a231e; --muted:#7a6d60; --rule:#e2d6c3;
+  --wood:#e6c27f; --wood-line:#6b4f2e; --frame:#5b3f22;
+  --accent:#b3312a; --accent-ink:#fff;
+  --dot:rgba(30,120,60,.6); --sel:rgba(255,214,64,.65); --last:rgba(90,150,255,.32);
+  --check:rgba(225,40,40,.6); --hint:rgba(170,90,255,.45);
+  --good:#2f8f4e; --bad:#c23b31; --miss:#e39b1c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1a1714; --panel:#24201c; --ink:#efe5d6; --muted:#a8998a; --rule:#3a332c;
+    --accent:#e0574d;
+  }
+}
+:root[data-theme="dark"]{ --bg:#1a1714; --panel:#24201c; --ink:#efe5d6; --muted:#a8998a; --rule:#3a332c; --accent:#e0574d; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1000px;margin:0 auto;padding:20px 16px 8px}
+h1{margin:0;font-size:26px;letter-spacing:.3px}
+h1 .jp{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;color:var(--accent);margin-right:8px}
+.sub{margin:2px 0 14px;color:var(--muted)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+nav button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+main{max-width:1000px;margin:0 auto;padding:8px 16px 40px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px}
+h2{font-size:18px;margin:0 0 8px}
+h3{font-size:15px;margin:14px 0 4px}
+button.btn{border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;font:inherit;cursor:pointer}
+button.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.btn:disabled{opacity:.45;cursor:default}
+
+/* Board */
+.frame{display:grid;grid-template-columns:1fr 18px;grid-template-rows:18px auto;gap:2px}
+.files{display:grid;grid-template-columns:repeat(5,1fr);font-size:12px;color:var(--muted);text-align:center}
+.ranks{display:grid;grid-template-rows:repeat(5,1fr);font-size:12px;color:var(--muted);align-items:center;text-align:center}
+.board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);aspect-ratio:1/1;background:var(--wood);border:4px solid var(--frame);border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.cell{position:relative;border:1px solid var(--wood-line);margin:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;font:inherit}
+.cell.zone-top{background:rgba(179,49,42,.08)}
+.cell.last{background:var(--last)}
+.cell.sel{background:var(--sel)}
+.cell.hint{box-shadow:inset 0 0 0 4px var(--hint)}
+.cell.check{background:var(--check)}
+.cell.dot::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:var(--dot);pointer-events:none}
+.cell.cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:4px solid var(--dot);pointer-events:none}
+.cell.pick{background:rgba(30,120,60,.28)}
+.cell.good{background:rgba(47,143,78,.55)}
+.cell.bad{background:rgba(194,59,49,.55)}
+.cell.miss{box-shadow:inset 0 0 0 4px var(--miss)}
+
+/* Pieces */
+.pc{position:relative;width:76%;height:88%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.pc::before{content:"";position:absolute;inset:0;background:linear-gradient(#fcefcf,#e8cd91);clip-path:polygon(50% 0,86% 16%,100% 100%,0 100%,14% 16%)}
+.pc.gote::before{transform:rotate(180deg);background:linear-gradient(#e3cfa3,#cdb07a)}
+.pc .k{position:relative;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","MS Mincho",serif;font-weight:700;font-size:clamp(17px,5.4vw,31px);line-height:1;color:#1b1714;margin-top:6%}
+.pc.gote .k{margin-top:-4%}
+.pc.prom .k{color:#b3312a}
+.pc .en{position:relative;font-size:clamp(7px,1.9vw,10px);font-weight:600;color:#5a4630;letter-spacing:.2px;margin-top:1px}
+.pc.gote::after{content:"";position:absolute;left:50%;top:6%;width:0;height:0;border:4px solid transparent;border-top-color:#7a5a34;transform:translateX(-50%)}
+.pc.gote .en{order:-1;margin:0 0 1px}
+
+/* Play */
+.play{display:grid;grid-template-columns:minmax(0,480px) 1fr;gap:20px;align-items:start}
+.hand{display:flex;gap:6px;align-items:center;min-height:58px;padding:6px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--rule);margin:8px 18px 8px 0;flex-wrap:wrap}
+.hand .lbl{font-size:12px;color:var(--muted);margin-right:4px;min-width:84px}
+.hp{position:relative;width:44px;height:48px;border:none;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.hp .pc .k{font-size:22px}
+.hp .pc .en{font-size:8px}
+.hp.sel{background:var(--sel)}
+.hp.hint{box-shadow:inset 0 0 0 3px var(--hint)}
+.hp .n{position:absolute;right:-2px;bottom:-2px;background:var(--accent);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center}
+.empty{font-size:12px;color:var(--muted);font-style:italic}
+#status{font-size:18px;font-weight:600;margin-bottom:4px}
+#note{min-height:22px;color:var(--accent);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+label.chk{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)}
+#log{max-height:220px;overflow:auto;margin:6px 0 0;padding:0 0 0 28px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;columns:2}
+.tip{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* Learn */
+.learn{display:grid;grid-template-columns:200px minmax(0,320px) 1fr;gap:18px;align-items:start}
+.plist{display:flex;flex-direction:column;gap:4px}
+.plist button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit}
+.plist button.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.plist .kj{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;font-size:20px;width:24px;text-align:center}
+.plist .kj.r{color:var(--accent)}
+.jp{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
+.caption{font-size:12px;color:var(--muted);margin-top:6px}
+.quiz{margin-top:18px;display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:18px;align-items:start}
+#quizMsg{font-weight:600;min-height:24px}
+.legend span{display:inline-block;margin-right:12px;font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
+/* Rules */
+.rules{columns:2;column-gap:28px}
+.rules section{break-inside:avoid;margin-bottom:12px}
+.rules p,.rules li{margin:4px 0}
+.rules ul{padding-left:20px;margin:4px 0}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.modal .card{max-width:320px;width:100%;text-align:center}
+.choices{display:flex;gap:12px;justify-content:center;margin-top:10px}
+.choice{border:1px solid var(--rule);background:var(--wood);border-radius:10px;width:110px;padding:10px 6px;cursor:pointer;font:inherit;color:#2a231e;display:flex;flex-direction:column;align-items:center;gap:6px}
+.choice .pc{width:52px;height:58px}
+.choice .pc .k{font-size:28px}
+
+@media (max-width:820px){
+  .play,.learn,.quiz{grid-template-columns:1fr}
+  .learn .plist{flex-direction:row;flex-wrap:wrap}
+  .rules{columns:1}
+  .hand{margin-right:0}
+}
+
+/* Emi Lokan site header and footer */
+.el-top,.el-foot{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;background:#080808;padding:14px 5vw;font-family:'Barlow Condensed',system-ui,sans-serif}
+.el-top{border-bottom:1px solid rgba(201,168,76,.35)}
+.el-foot{border-top:1px solid rgba(201,168,76,.35)}
+.el-top img{display:block;height:38px;width:auto}
+.el-foot img{display:block;height:32px;width:auto}
+.el-links{display:flex;flex-wrap:wrap;gap:8px 22px}
+.el-top a,.el-foot a{color:#a8a6a0;text-decoration:none;text-transform:uppercase;letter-spacing:.16em;font-size:13px;font-weight:600}
+.el-top a:hover,.el-foot a:hover{color:#c9a84c}
+.el-foot p{margin:0;color:#8a8883;font-size:13px}
+</style>
+</head>
+<body>
+<div class="el-top"><a href="index.html"><img src="data:image/png;base64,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" alt="Emi Lokan home"></a><div class="el-links"><a href="index.html#services">Services</a><a href="index.html#about">About</a><a href="index.html#media">Media</a><a href="index.html#merch">Merch</a><a href="chess.html">♟ Play</a><a href="index.html#contact">Contact</a></div></div>
+<header>
+  <h1><span class="jp">将棋</span>Minishogi Dojo</h1>
+  <p class="sub">Train how you reason: learn how every piece moves on a 5×5 shogi board, then play the computer.</p>
+  <nav>
+    <button data-tab="learn" class="on">1 · Learn the pieces</button>
+    <button data-tab="play">2 · Play</button>
+    <button data-tab="rules">Rules &amp; tips</button>
+  </nav>
+</header>
+
+<main>
+<!-- LEARN -->
+<section id="tab-learn">
+  <div class="learn">
+    <div class="plist" id="plist"></div>
+    <div>
+      <div class="board" id="demo"></div>
+      <div class="caption">Click a green dot to move the piece. The tinted top row is your promotion zone.</div>
+    </div>
+    <div class="card" id="lesson"></div>
+  </div>
+
+  <div class="card quiz">
+    <div class="board" id="quizBoard"></div>
+    <div>
+      <h2>Quiz: where can it go?</h2>
+      <p id="quizQ"></p>
+      <div class="row">
+        <button class="btn primary" id="quizCheck">Check</button>
+        <button class="btn" id="quizNext">Next piece</button>
+        <span id="quizScore" class="tip" style="margin:0"></span>
+      </div>
+      <div id="quizMsg"></div>
+      <div class="legend tip">
+        <span><i class="sw" style="background:rgba(47,143,78,.55)"></i>correct</span>
+        <span><i class="sw" style="box-shadow:inset 0 0 0 3px var(--miss)"></i>missed</span>
+        <span><i class="sw" style="background:rgba(194,59,49,.55)"></i>not reachable</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLAY -->
+<section id="tab-play" hidden>
+  <div class="play">
+    <div>
+      <div class="hand" id="hand1"></div>
+      <div class="frame">
+        <div class="files"><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div></div>
+        <div class="board" id="board"></div>
+        <div class="ranks"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span></div>
+      </div>
+      <div class="hand" id="hand0"></div>
+    </div>
+    <aside class="card">
+      <div id="status"></div>
+      <div id="note"></div>
+      <div class="row">
+        <button class="btn primary" id="newGame">New game</button>
+        <button class="btn" id="undo">Undo</button>
+        <button class="btn" id="hintBtn">Hint</button>
+      </div>
+      <div class="row">
+        <label>Opponent
+          <select id="level">
+            <option value="0">Beginner</option>
+            <option value="1" selected>Casual</option>
+            <option value="2">Tough</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="optMoves" checked> Show legal moves</label>
+        <label class="chk"><input type="checkbox" id="optLabels" checked> English labels</label>
+      </div>
+      <h3>Moves</h3>
+      <ol id="log"></ol>
+      <p class="tip">You are ▲ Sente (bottom, pointed-up pieces) and move first. Captured pieces go to your hand — click one, then an empty square, to drop it back in as your own.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- RULES -->
+<section id="tab-rules" hidden>
+  <div class="card rules">
+    <section>
+      <h2>Goal</h2>
+      <p>Checkmate the enemy king: attack it so that no move gets it out of danger. A player with no legal moves at all also loses.</p>
+    </section>
+    <section>
+      <h2>Setup</h2>
+      <p>Each side has a King, Gold, Silver, Bishop, Rook and one Pawn on a 5×5 board. Pieces point toward the opponent — that's how you tell whose is whose (everything is the same colour). You play ▲ Sente at the bottom and move first.</p>
+    </section>
+    <section>
+      <h2>Moving &amp; capturing</h2>
+      <p>Pieces capture by moving onto an enemy piece, exactly as they move. Only the Rook and Bishop (and their promoted forms) slide multiple squares; nothing jumps. Pawns capture straight forward.</p>
+    </section>
+    <section>
+      <h2>Promotion</h2>
+      <ul>
+        <li>Your promotion zone is the far row (rank a, tinted).</li>
+        <li>When a Pawn, Silver, Bishop or Rook moves into, out of, or within the zone it may promote. You'll be asked.</li>
+        <li>A Pawn reaching the last row must promote (it would have no moves otherwise).</li>
+        <li>Pawn → Tokin と and Silver → 全 both move like a Gold. Bishop → Horse 馬, Rook → Dragon 龍 gain one-step king moves. Promoted pieces are shown in red.</li>
+        <li>King and Gold never promote.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Drops — the big difference from chess</h2>
+      <p>Captured pieces join your hand, unpromoted. Instead of moving, you may drop one onto any empty square as your own piece. Restrictions:</p>
+      <ul>
+        <li>No pawn drop on the last row.</li>
+        <li><b>Nifu</b>: you can't have two unpromoted pawns in the same file.</li>
+        <li><b>Uchifuzume</b>: dropping a pawn to give immediate checkmate is illegal (checkmating by moving a pawn is fine).</li>
+        <li>Dropped pieces always start unpromoted, even in the zone.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Repetition</h2>
+      <p>Simplified here: if the same position occurs four times, the game is drawn. (Tournament minishogi has stricter repetition rules.)</p>
+    </section>
+    <section>
+      <h2>Tips for beginners</h2>
+      <ul>
+        <li>Keep your Gold next to your King — it's the best defender.</li>
+        <li>A piece in hand is often worth more than one on the board, because it can appear anywhere.</li>
+        <li>Before every move, ask: which of my pieces are attacked, and is anything undefended?</li>
+        <li>Silvers are good attackers; Golds are good defenders.</li>
+        <li>Promoted Bishop/Rook are huge. Try to promote yours and stop the opponent's.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Notation in the move list</h2>
+      <p>Files are numbered 5→1 left to right, ranks a→e top to bottom. <code>S3e-2d</code> = Silver from 3e to 2d; <code>x</code> = capture; <code>+</code> = promoted; <code>=</code> = declined promotion; <code>P*3c</code> = Pawn dropped on 3c.</p>
+    </section>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="promo" hidden>
+  <div class="card">
+    <h2>Promote?</h2>
+    <div class="choices" id="promoChoices"></div>
+  </div>
+</div>
+
+<footer class="el-foot"><img src="data:image/png;base64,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" alt="Emi Lokan"><p>© 2026 Emi Lokan. All rights reserved.</p><div class="el-links"><a href="https://linktr.ee/EmiLokan?utm_source=linktree_profile_share&ltsid=44941144-aa76-42d5-b0d1-22cb61e50a01" target="_blank">Linktree</a></div></footer>
+
+<script>
+// ===== ENGINE START =====
+const FILES='54321', RANKS='abcde';
+const HAND_ORDER=['R','B','G','S','P'];
+const KANJI={G:'金',S:'銀',B:'角',R:'飛',P:'歩'};
+const PKANJI={P:'と',S:'全',B:'馬',R:'龍'};
+const SHORT={K:'King',R:'Rook',B:'Bishop',G:'Gold',S:'Silver',P:'Pawn'};
+const PSHORT={R:'Dragon',B:'Horse',S:'+Silver',P:'Tokin'};
+const VAL={K:0,G:6,S:5,B:8,R:10,P:1};
+const PVAL={P:6.5,S:6,B:11,R:13};
+const DIAG=[[-1,-1],[-1,1],[1,-1],[1,1]], ORTH=[[-1,0],[1,0],[0,-1],[0,1]];
+const GOLD=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]];
+const SILVER=[[-1,-1],[-1,0],[-1,1],[1,-1],[1,1]];
+const KING=DIAG.concat(ORTH);
+const STEPS={K:KING,G:GOLD,S:SILVER,P:[[-1,0]]};
+
+function sq(r,c){return FILES[c]+RANKS[r];}
+function def(t,p){
+  if(p&&(t==='P'||t==='S'))return [GOLD,[]];
+  if(t==='B')return [p?ORTH:[],DIAG];
+  if(t==='R')return [p?DIAG:[],ORTH];
+  return [STEPS[t],[]];
+}
+function reach(b,r,c){
+  const pc=b[r][c], s=pc.o===0?1:-1, [st,sl]=def(pc.t,pc.p), out=[];
+  for(const [dr,dc] of st){
+    const R=r+dr*s, C=c+dc;
+    if(R<0||R>4||C<0||C>4)continue;
+    const q=b[R][C]; if(!q||q.o!==pc.o)out.push([R,C]);
+  }
+  for(const [dr,dc] of sl){
+    let R=r+dr*s, C=c+dc;
+    while(R>=0&&R<5&&C>=0&&C<5){
+      const q=b[R][C];
+      if(q){ if(q.o!==pc.o)out.push([R,C]); break; }
+      out.push([R,C]); R+=dr*s; C+=dc;
+    }
+  }
+  return out;
+}
+function emptyBoard(){return [...Array(5)].map(()=>Array(5).fill(null));}
+function init(){
+  const b=emptyBoard(), P=(t,o)=>({t,o,p:false});
+  ['R','B','S','G','K'].forEach((t,c)=>b[0][c]=P(t,1)); b[1][4]=P('P',1);
+  ['K','G','S','B','R'].forEach((t,c)=>b[4][c]=P(t,0)); b[3][0]=P('P',0);
+  const h=()=>({R:0,B:0,G:0,S:0,P:0});
+  return {b,hands:[h(),h()],turn:0};
+}
+function kingPos(b,o){for(let r=0;r<5;r++)for(let c=0;c<5;c++){const p=b[r][c];if(p&&p.t==='K'&&p.o===o)return [r,c];}return null;}
+function attacked(b,r,c,by){
+  for(let i=0;i<5;i++)for(let j=0;j<5;j++){
+    const p=b[i][j]; if(!p||p.o!==by)continue;
+    for(const [R,C] of reach(b,i,j)) if(R===r&&C===c)return true;
+  }
+  return false;
+}
+function inCheck(st,o){const k=kingPos(st.b,o);return !!k&&attacked(st.b,k[0],k[1],1-o);}
+function lastRow(o){return o===0?0:4;}
+function pseudo(st){
+  const o=st.turn, b=st.b, ms=[];
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const pc=b[r][c]; if(!pc||pc.o!==o)continue;
+    for(const [R,C] of reach(b,r,c)){
+      const zone=R===lastRow(o)||r===lastRow(o);
+      const canP=zone&&!pc.p&&pc.t!=='K'&&pc.t!=='G';
+      const must=pc.t==='P'&&!pc.p&&R===lastRow(o);
+      if(canP)ms.push({fr:r,fc:c,tr:R,tc:C,pro:true});
+      if(!must)ms.push({fr:r,fc:c,tr:R,tc:C,pro:false});
+    }
+  }
+  const h=st.hands[o];
+  for(const t of HAND_ORDER){
+    if(!h[t])continue;
+    for(let c=0;c<5;c++){
+      if(t==='P'&&hasPawnInFile(b,c,o))continue;
+      for(let r=0;r<5;r++){
+        if(b[r][c])continue;
+        if(t==='P'&&r===lastRow(o))continue;
+        ms.push({drop:t,tr:r,tc:c});
+      }
+    }
+  }
+  return ms;
+}
+function hasPawnInFile(b,c,o){for(let r=0;r<5;r++){const q=b[r][c];if(q&&q.o===o&&q.t==='P'&&!q.p)return true;}return false;}
+function apply(st,m){
+  const b=st.b.map(row=>row.slice()), hands=[{...st.hands[0]},{...st.hands[1]}], o=st.turn;
+  if(m.drop){ b[m.tr][m.tc]={t:m.drop,o,p:false}; hands[o][m.drop]--; }
+  else{
+    const pc=b[m.fr][m.fc], cap=b[m.tr][m.tc];
+    if(cap&&cap.t!=='K')hands[o][cap.t]++;
+    b[m.fr][m.fc]=null;
+    b[m.tr][m.tc]=m.pro?{t:pc.t,o,p:true}:pc;
+  }
+  return {b,hands,turn:1-o};
+}
+function hasLegal(st){const o=st.turn;for(const m of pseudo(st)){if(!inCheck(apply(st,m),o))return true;}return false;}
+function isUchifuzume(st,m,n){return m.drop==='P'&&inCheck(n,1-st.turn)&&!hasLegal(n);}
+function legal(st){
+  const o=st.turn, out=[];
+  for(const m of pseudo(st)){
+    const n=apply(st,m);
+    if(inCheck(n,o))continue;
+    if(isUchifuzume(st,m,n))continue;
+    out.push(m);
+  }
+  return out;
+}
+function pieceVal(p){return p.p?PVAL[p.t]:VAL[p.t];}
+function evalState(st){
+  let s=0; const b=st.b;
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const p=b[r][c]; if(!p)continue;
+    let v=pieceVal(p);
+    if(p.t==='P'&&!p.p) v+=0.15*(p.o===0?4-r:r);
+    if((p.t==='S'||p.t==='G')&&!p.p){ // defenders near own king
+      const k=kingPos(b,p.o); if(k&&Math.abs(k[0]-r)<=1&&Math.abs(k[1]-c)<=1) v+=0.3;
+    }
+    s+=p.o===0?v:-v;
+  }
+  for(const t of HAND_ORDER) s+=(st.hands[0][t]-st.hands[1][t])*VAL[t]*1.15;
+  return st.turn===0?s:-s;
+}
+function order(st,ms){
+  return ms.map(m=>{
+    let s=0;
+    if(!m.drop){const cap=st.b[m.tr][m.tc]; if(cap)s+=10*pieceVal(cap)-pieceVal(st.b[m.fr][m.fc]); if(m.pro)s+=4;}
+    return [s,m];
+  }).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+}
+function search(st,d,a,beta){
+  if(d===0)return evalState(st);
+  const ms=legal(st);
+  if(!ms.length)return -1000-d;
+  for(const m of order(st,ms)){
+    const v=-search(apply(st,m),d-1,-beta,-a);
+    if(v>a)a=v;
+    if(a>=beta)break;
+  }
+  return a;
+}
+function bestMove(st,depth,noise){
+  const ms=order(st,legal(st)); let best=null,bv=-Infinity;
+  for(const m of ms){
+    const v=-search(apply(st,m),depth-1,-Infinity,Infinity)+Math.random()*noise;
+    if(v>bv){bv=v;best=m;}
+  }
+  return best;
+}
+function keyOf(st){
+  let k='';
+  for(const row of st.b)for(const p of row)k+=p?(p.o?p.t.toLowerCase():p.t)+(p.p?'+':''):'.';
+  return k+'|'+HAND_ORDER.map(t=>st.hands[0][t]).join('')+HAND_ORDER.map(t=>st.hands[1][t]).join('')+st.turn;
+}
+// ===== ENGINE END =====
+
+const $=s=>document.querySelector(s);
+const LEVELS=[{d:1,n:4},{d:2,n:0.8},{d:3,n:0.15}];
+const opts={showMoves:true,labels:true,level:1};
+
+function pieceHTML(pc,forceLabels){
+  const k=pc.p?PKANJI[pc.t]:(pc.t==='K'?(pc.o?'玉':'王'):KANJI[pc.t]);
+  const en=pc.p?PSHORT[pc.t]:SHORT[pc.t];
+  const lab=forceLabels??opts.labels;
+  return `<span class="pc${pc.o?' gote':''}${pc.p?' prom':''}"><span class="k">${k}</span>${lab?`<span class="en">${en}</span>`:''}</span>`;
+}
+function fullName(pc){return (pc.p?PSHORT[pc.t]:SHORT[pc.t]);}
+function cellHTML(pc,cl,r,c){
+  return `<button class="${cl.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${sq(r,c)}${pc?' '+(pc.o?'Gote ':'Sente ')+fullName(pc):''}">${pc?pieceHTML(pc):''}</button>`;
+}
+function onBoard(el,fn){el.addEventListener('click',e=>{const t=e.target.closest('.cell');if(t)fn(+t.dataset.r,+t.dataset.c);});}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['learn','play','rules'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);
+});
+
+/* ---------- Learn ---------- */
+const LESSONS=[
+  {t:'K',p:false,name:'King',jp:'王将 / 玉将 · ōshō / gyokushō',text:'Moves one square in any direction. Lose it and you lose the game, so you can never make a move that leaves it attacked. The two kings use different characters: 王 for the stronger/senior player, 玉 for the other.'},
+  {t:'R',p:false,name:'Rook',jp:'飛車 · hisha',text:'Slides any number of squares up, down, left or right. It cannot jump over pieces. The most powerful unpromoted piece.',pro:'Dragon 龍'},
+  {t:'R',p:true,name:'Dragon (promoted Rook)',jp:'龍王 · ryūō',text:'Everything a Rook does, plus one step diagonally. The strongest piece in the game.'},
+  {t:'B',p:false,name:'Bishop',jp:'角行 · kakugyō',text:'Slides any number of squares diagonally. Like the chess bishop, it stays on one colour of diagonal… until it gets captured and dropped somewhere else.',pro:'Horse 馬'},
+  {t:'B',p:true,name:'Horse (promoted Bishop)',jp:'龍馬 · ryūma',text:'Everything a Bishop does, plus one step straight up, down, left or right. Despite the name it has nothing to do with the chess knight.'},
+  {t:'G',p:false,name:'Gold general',jp:'金将 · kinshō',text:'One step in six directions: forward, the two forward diagonals, sideways, and straight back. It cannot step diagonally backward. Gold never promotes — it is the template that other promoted pieces copy.'},
+  {t:'S',p:false,name:'Silver general',jp:'銀将 · ginshō',text:'One step forward or one step on any of the four diagonals. It cannot move sideways or straight back. Promotion is optional — an unpromoted silver can retreat diagonally, which a gold cannot.',pro:'Promoted silver 全'},
+  {t:'S',p:true,name:'Promoted silver',jp:'成銀 · narigin',text:'Moves exactly like a Gold general.'},
+  {t:'P',p:false,name:'Pawn',jp:'歩兵 · fuhyō',text:'One step straight forward — and, unlike chess, it also captures straight forward. It must promote when it reaches the far row.',pro:'Tokin と'},
+  {t:'P',p:true,name:'Tokin (promoted Pawn)',jp:'と金 · tokin',text:'Moves like a Gold general. If the opponent captures it, it returns to their hand as a plain pawn — so trading a tokin for their gold is a great deal for you.'},
+];
+let D={i:0,r:2,c:2};
+function lessonPiece(L){return {t:L.t,o:0,p:L.p};}
+function renderLearn(){
+  $('#plist').innerHTML=LESSONS.map((L,i)=>{
+    const k=L.p?PKANJI[L.t]:(L.t==='K'?'王':KANJI[L.t]);
+    return `<button data-i="${i}" class="${i===D.i?'on':''}"><span class="kj${L.p?' r':''}">${k}</span>${L.name}</button>`;
+  }).join('');
+  const L=LESSONS[D.i], b=emptyBoard(); b[D.r][D.c]=lessonPiece(L);
+  const tg=new Set(reach(b,D.r,D.c).map(([r,c])=>r*5+c));
+  let h='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const cl=['cell']; if(r===0)cl.push('zone-top'); if(tg.has(r*5+c))cl.push('dot');
+    h+=cellHTML(b[r][c],cl,r,c);
+  }
+  $('#demo').innerHTML=h;
+  const promotable=!L.p&&L.pro;
+  let zoneNote='';
+  if(promotable&&D.r===0) zoneNote=L.t==='P'
+    ? `<p><b>In the zone!</b> A pawn on the last row must promote — it would have no legal moves otherwise.</p>`
+    : `<p><b>In the zone!</b> In a real game you could promote this ${L.name.toLowerCase()} now (or on any later move in/out of the zone).</p>`;
+  $('#lesson').innerHTML=`<h2>${L.name}</h2><div class="jp" style="color:var(--muted);margin-bottom:6px">${L.jp}</div><p>${L.text}</p>${promotable?`<p><b>Promotes to:</b> ${L.pro}</p>`:''}${zoneNote}<p class="tip">Moves shown: ${tg.size} square${tg.size===1?'':'s'} from ${sq(D.r,D.c)}.</p><button class="btn" id="demoReset">Back to centre</button>`;
+  $('#demoReset').onclick=()=>{D.r=2;D.c=2;renderLearn();};
+}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;D={i:+b.dataset.i,r:2,c:2};renderLearn();});
+onBoard($('#demo'),(r,c)=>{
+  const L=LESSONS[D.i], b=emptyBoard(); b[D.r][D.c]=lessonPiece(L);
+  if(reach(b,D.r,D.c).some(([R,C])=>R===r&&C===c)){D.r=r;D.c=c;renderLearn();}
+});
+
+/* ---------- Quiz ---------- */
+let Q={score:0,total:0};
+function newQuiz(){
+  const L=LESSONS[Math.floor(Math.random()*LESSONS.length)];
+  let r,c; do{r=Math.floor(Math.random()*5);c=Math.floor(Math.random()*5);}while(L.t==='P'&&!L.p&&r===0);
+  Object.assign(Q,{L,r,c,picked:new Set(),checked:false});
+  $('#quizMsg').textContent='';
+  renderQuiz();
+}
+function quizAnswer(){const b=emptyBoard();b[Q.r][Q.c]=lessonPiece(Q.L);return new Set(reach(b,Q.r,Q.c).map(([r,c])=>r*5+c));}
+function renderQuiz(){
+  const ans=quizAnswer(); let h='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const k=r*5+c, cl=['cell'], isP=r===Q.r&&c===Q.c;
+    if(!isP){
+      if(Q.checked){
+        if(ans.has(k)&&Q.picked.has(k))cl.push('good');
+        else if(ans.has(k))cl.push('miss');
+        else if(Q.picked.has(k))cl.push('bad');
+      } else if(Q.picked.has(k))cl.push('pick');
+    }
+    h+=cellHTML(isP?lessonPiece(Q.L):null,cl,r,c);
+  }
+  $('#quizBoard').innerHTML=h;
+  $('#quizQ').innerHTML=`Tap every square the <b>${Q.L.name}</b> on ${sq(Q.r,Q.c)} could move to (it's your piece, moving up the board), then press Check.`;
+  $('#quizScore').textContent=Q.total?`Score: ${Q.score}/${Q.total}`:'';
+  $('#quizCheck').disabled=Q.checked;
+}
+onBoard($('#quizBoard'),(r,c)=>{
+  if(Q.checked||(r===Q.r&&c===Q.c))return;
+  const k=r*5+c; Q.picked.has(k)?Q.picked.delete(k):Q.picked.add(k); renderQuiz();
+});
+$('#quizCheck').onclick=()=>{
+  const ans=quizAnswer(); Q.checked=true; Q.total++;
+  const ok=ans.size===Q.picked.size&&[...ans].every(k=>Q.picked.has(k));
+  if(ok)Q.score++;
+  $('#quizMsg').innerHTML=ok?'<span style="color:var(--good)">Perfect!</span>':'<span style="color:var(--bad)">Not quite — compare the highlights.</span>';
+  renderQuiz();
+};
+$('#quizNext').onclick=newQuiz;
+
+/* ---------- Play ---------- */
+let G, gameId=0;
+function newGame(){
+  gameId++;
+  G={id:gameId,st:init(),hist:[],sel:null,last:null,log:[],over:null,thinking:false,reps:{},hint:null,note:''};
+  G.reps[keyOf(G.st)]=1;
+  G.legal=legal(G.st);
+  renderPlay();
+}
+function matchSel(m){
+  if(!G.sel)return false;
+  return G.sel.drop?m.drop===G.sel.drop:(!m.drop&&m.fr===G.sel.r&&m.fc===G.sel.c);
+}
+function notate(st,m,leg){
+  if(m.drop)return m.drop+'*'+sq(m.tr,m.tc);
+  const pc=st.b[m.fr][m.fc], cap=st.b[m.tr][m.tc];
+  let s=(pc.p?'+':'')+pc.t+sq(m.fr,m.fc)+(cap?'x':'-')+sq(m.tr,m.tc);
+  if(m.pro)s+='+';
+  else if(leg.some(x=>!x.drop&&x.pro&&x.fr===m.fr&&x.fc===m.fc&&x.tr===m.tr&&x.tc===m.tc))s+='=';
+  return s;
+}
+function doMove(m){
+  G.hist.push({st:G.st,last:G.last,logLen:G.log.length,over:G.over,reps:{...G.reps}});
+  G.log.push((G.st.turn===0?'▲':'△')+notate(G.st,m,G.legal));
+  G.st=apply(G.st,m); G.last=m; G.sel=null; G.hint=null; G.note='';
+  G.legal=legal(G.st);
+  const k=keyOf(G.st); G.reps[k]=(G.reps[k]||0)+1;
+  if(!G.legal.length) G.over={winner:1-G.st.turn};
+  else if(G.reps[k]>=4) G.over={winner:-1};
+  renderPlay();
+  if(!G.over&&G.st.turn===1)aiTurn();
+}
+function aiTurn(){
+  G.thinking=true; renderPlay();
+  const id=G.id;
+  setTimeout(()=>{
+    if(G.id!==id)return;
+    const L=LEVELS[opts.level];
+    const m=bestMove(G.st,L.d,L.n);
+    if(G.id!==id)return;
+    G.thinking=false; doMove(m);
+  },350);
+}
+function undo(){
+  if(G.thinking||!G.hist.length)return;
+  do{
+    const e=G.hist.pop();
+    G.st=e.st;G.last=e.last;G.log.length=e.logLen;G.over=e.over;G.reps=e.reps;
+  }while(G.st.turn!==0&&G.hist.length);
+  G.legal=legal(G.st);G.sel=null;G.hint=null;G.note='';
+  renderPlay();
+}
+function explainIllegal(r,c){
+  const st=G.st;
+  if(G.sel.drop==='P'){
+    if(hasPawnInFile(st.b,c,0))return 'Nifu: you already have an unpromoted pawn in that file.';
+    if(r===0&&!st.b[r][c])return "A pawn can't be dropped on the last row — it could never move.";
+  }
+  if(G.sel.drop&&st.b[r][c])return 'Pieces can only be dropped on empty squares.';
+  const ps=pseudo(st).filter(m=>matchSel(m)&&m.tr===r&&m.tc===c);
+  if(ps.length){
+    const n=apply(st,ps[0]);
+    if(inCheck(n,0))return 'Illegal: that would leave your king in check.';
+    if(isUchifuzume(st,ps[0],n))return 'Uchifuzume: you may not checkmate by dropping a pawn.';
+  }
+  return "That piece can't move there.";
+}
+function onCell(r,c){
+  if(G.over||G.thinking||G.st.turn!==0)return;
+  G.note='';
+  if(G.sel){
+    const ms=G.legal.filter(m=>matchSel(m)&&m.tr===r&&m.tc===c);
+    if(ms.length===1)return doMove(ms[0]);
+    if(ms.length===2)return askPromo(ms);
+    const pc=G.st.b[r][c];
+    if(!(pc&&pc.o===0)){G.note=explainIllegal(r,c);G.sel=null;return renderPlay();}
+  }
+  const pc=G.st.b[r][c];
+  if(pc&&pc.o===0&&!(G.sel&&!G.sel.drop&&G.sel.r===r&&G.sel.c===c)){
+    G.sel={r,c};
+    if(!G.legal.some(matchSel))G.note=`Your ${fullName(pc).toLowerCase()} has no legal moves right now.`;
+  } else G.sel=null;
+  renderPlay();
+}
+function onHand(t){
+  if(G.over||G.thinking||G.st.turn!==0)return;
+  G.note='';
+  G.sel=(G.sel&&G.sel.drop===t)?null:{drop:t};
+  renderPlay();
+}
+function askPromo(ms){
+  const m=ms[0], pc=G.st.b[m.fr][m.fc];
+  const yes=ms.find(x=>x.pro), no=ms.find(x=>!x.pro);
+  $('#promoChoices').innerHTML=
+    `<button class="choice" data-c="1">${pieceHTML({...pc,p:true},false)}<span>Promote<br><small>${PSHORT[pc.t]}</small></span></button>`+
+    `<button class="choice" data-c="0">${pieceHTML(pc,false)}<span>Keep<br><small>${SHORT[pc.t]}</small></span></button>`;
+  $('#promo').hidden=false;
+  $('#promoChoices').onclick=e=>{const b=e.target.closest('.choice');if(!b)return;$('#promo').hidden=true;doMove(b.dataset.c==='1'?yes:no);};
+}
+function renderHand(o){
+  const h=G.st.hands[o];
+  const items=HAND_ORDER.filter(t=>h[t]>0).map(t=>{
+    const cl=['hp']; if(o===0&&G.sel&&G.sel.drop===t)cl.push('sel');
+    if(o===0&&G.hint&&G.hint.drop===t)cl.push('hint');
+    return `<button class="${cl.join(' ')}" data-t="${t}" ${o?'tabindex="-1"':''} aria-label="${SHORT[t]} in hand, ${h[t]}">${pieceHTML({t,o,p:false})}${h[t]>1?`<span class="n">${h[t]}</span>`:''}</button>`;
+  }).join('');
+  $('#hand'+o).innerHTML=`<span class="lbl">${o?'△ Computer':'▲ Your hand'}</span>${items||'<span class="empty">empty</span>'}`;
+}
+function renderPlay(){
+  const st=G.st, b=st.b, tg=new Set();
+  if(G.sel&&opts.showMoves)for(const m of G.legal)if(matchSel(m))tg.add(m.tr*5+m.tc);
+  const chk=inCheck(st,st.turn)?kingPos(b,st.turn):null;
+  const on=(m,r,c)=>m&&((!m.drop&&m.fr===r&&m.fc===c)||(m.tr===r&&m.tc===c));
+  let h='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const pc=b[r][c], cl=['cell'];
+    if(r===0)cl.push('zone-top');
+    if(on(G.last,r,c))cl.push('last');
+    if(G.sel&&!G.sel.drop&&G.sel.r===r&&G.sel.c===c)cl.push('sel');
+    if(chk&&chk[0]===r&&chk[1]===c)cl.push('check');
+    if(on(G.hint,r,c))cl.push('hint');
+    if(tg.has(r*5+c))cl.push(pc?'cap':'dot');
+    h+=cellHTML(pc,cl,r,c);
+  }
+  $('#board').innerHTML=h;
+  renderHand(1); renderHand(0);
+  let s;
+  if(G.over) s=G.over.winner===0?'Checkmate — you win!':G.over.winner===1?'Checkmate — the computer wins.':'Draw by repetition.';
+  else if(G.thinking) s='Computer is thinking…';
+  else s=chk?'Check! Get your king to safety.':'Your move (▲ Sente)';
+  $('#status').textContent=s;
+  $('#note').textContent=G.note||(G.over&&G.over.winner===1?'Press Undo to take back your last move and try again.':'');
+  $('#log').innerHTML=G.log.map(x=>`<li>${x}</li>`).join('');
+  $('#log').scrollTop=1e6;
+  $('#undo').disabled=G.thinking||!G.hist.length;
+  $('#hintBtn').disabled=G.thinking||!!G.over||st.turn!==0;
+}
+onBoard($('#board'),onCell);
+$('#hand0').addEventListener('click',e=>{const b=e.target.closest('.hp');if(b)onHand(b.dataset.t);});
+$('#newGame').onclick=newGame;
+$('#undo').onclick=undo;
+$('#hintBtn').onclick=()=>{
+  if(G.thinking||G.over)return;
+  G.note='Thinking…';renderPlay();
+  setTimeout(()=>{
+    const m=bestMove(G.st,2,0.05); G.hint=m; G.sel=null;
+    const pc=m.drop?null:G.st.b[m.fr][m.fc];
+    G.note='Hint: '+(m.drop?`drop your ${SHORT[m.drop].toLowerCase()} on ${sq(m.tr,m.tc)}.`:`move your ${fullName(pc).toLowerCase()} to ${sq(m.tr,m.tc)}${m.pro?' and promote':''}.`);
+    renderPlay();
+  },30);
+};
+$('#level').onchange=e=>opts.level=+e.target.value;
+$('#optMoves').onchange=e=>{opts.showMoves=e.target.checked;renderPlay();};
+$('#optLabels').onchange=e=>{opts.labels=e.target.checked;renderPlay();renderLearn();renderQuiz();};
+
+renderLearn(); newQuiz(); newGame();
+</script>
+</body>
+</html>
